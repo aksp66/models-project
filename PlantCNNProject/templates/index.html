@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>🌿 Détection de Maladies des Plantes</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+
+      .container {
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        max-width: 900px;
+        width: 100%;
+        overflow: hidden;
+      }
+
+      .header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 40px;
+        text-align: center;
+      }
+
+      .header h1 {
+        font-size: 2.5em;
+        margin-bottom: 10px;
+      }
+
+      .header p {
+        font-size: 1.1em;
+        opacity: 0.9;
+      }
+
+      .content {
+        padding: 40px;
+      }
+
+      .upload-area {
+        border: 3px dashed #667eea;
+        border-radius: 15px;
+        padding: 60px 40px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        background: #f8f9fa;
+      }
+
+      .upload-area:hover {
+        background: #e9ecef;
+        border-color: #764ba2;
+      }
+
+      .upload-area.dragover {
+        background: #e9ecef;
+        border-color: #764ba2;
+        transform: scale(1.02);
+      }
+
+      .upload-icon {
+        font-size: 4em;
+        margin-bottom: 20px;
+      }
+
+      .upload-text {
+        font-size: 1.2em;
+        color: #495057;
+        margin-bottom: 10px;
+      }
+
+      .upload-subtext {
+        font-size: 0.9em;
+        color: #6c757d;
+      }
+
+      #fileInput {
+        display: none;
+      }
+
+      .btn {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        padding: 15px 40px;
+        font-size: 1.1em;
+        border-radius: 50px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        margin-top: 20px;
+        display: inline-block;
+      }
+
+      .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+      }
+
+      .btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+
+      .preview-container {
+        margin-top: 30px;
+        display: none;
+      }
+
+      .preview-image {
+        width: 100%;
+        max-height: 400px;
+        object-fit: contain;
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      }
+
+      .results-container {
+        margin-top: 30px;
+        display: none;
+      }
+
+      .result-card {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 30px;
+        border-radius: 15px;
+        margin-bottom: 20px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      }
+
+      .result-card.healthy {
+        background: linear-gradient(135deg, #56ab2f 0%, #a8e063 100%);
+      }
+
+      .result-card.diseased {
+        background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
+      }
+
+      .result-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+      }
+
+      .result-status {
+        font-size: 2em;
+        font-weight: bold;
+      }
+
+      .result-confidence {
+        font-size: 2.5em;
+        font-weight: bold;
+      }
+
+      .result-details {
+        margin-top: 15px;
+      }
+
+      .result-row {
+        display: flex;
+        justify-content: space-between;
+        margin: 10px 0;
+        font-size: 1.1em;
+      }
+
+      .top-predictions {
+        background: white;
+        border-radius: 15px;
+        padding: 25px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+      }
+
+      .top-predictions h3 {
+        color: #495057;
+        margin-bottom: 20px;
+        font-size: 1.3em;
+      }
+
+      .prediction-item {
+        display: flex;
+        align-items: center;
+        padding: 15px;
+        margin-bottom: 10px;
+        background: #f8f9fa;
+        border-radius: 10px;
+        transition: all 0.3s ease;
+      }
+
+      .prediction-item:hover {
+        background: #e9ecef;
+        transform: translateX(5px);
+      }
+
+      .prediction-rank {
+        width: 40px;
+        height: 40px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        margin-right: 15px;
+      }
+
+      .prediction-info {
+        flex: 1;
+      }
+
+      .prediction-disease {
+        font-weight: bold;
+        color: #495057;
+        font-size: 1.05em;
+      }
+
+      .prediction-plant {
+        color: #6c757d;
+        font-size: 0.9em;
+      }
+
+      .prediction-confidence {
+        font-weight: bold;
+        color: #667eea;
+        font-size: 1.1em;
+      }
+
+      .loading {
+        text-align: center;
+        padding: 40px;
+        display: none;
+      }
+
+      .spinner {
+        border: 4px solid #f3f3f3;
+        border-top: 4px solid #667eea;
+        border-radius: 50%;
+        width: 50px;
+        height: 50px;
+        animation: spin 1s linear infinite;
+        margin: 0 auto 20px;
+      }
+
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+
+      .error {
+        background: #f8d7da;
+        color: #721c24;
+        padding: 20px;
+        border-radius: 10px;
+        margin-top: 20px;
+        display: none;
+      }
+
+      .footer {
+        background: #f8f9fa;
+        padding: 20px;
+        text-align: center;
+        color: #6c757d;
+        font-size: 0.9em;
+      }
+
+      @media (max-width: 768px) {
+        .header h1 {
+          font-size: 1.8em;
+        }
+
+        .result-header {
+          flex-direction: column;
+          text-align: center;
+        }
+
+        .result-confidence {
+          margin-top: 10px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <h1>🌿 Détection de Maladies des Plantes</h1>
+        <p>Système de diagnostic intelligent par deep learning</p>
+        {% if metadata %}
+        <p style="font-size: 0.9em; margin-top: 10px">
+          Précision: {{ "%.2f"|format(metadata.metrics.accuracy * 100) }}% | {{
+          metadata.num_classes }} maladies détectables
+        </p>
+        {% endif %}
+      </div>
+
+      <div class="content">
+        <div class="upload-area" id="uploadArea">
+          <div class="upload-icon">📷</div>
+          <div class="upload-text">Cliquez ou glissez une image ici</div>
+          <div class="upload-subtext">Formats supportés: JPG, PNG, JPEG</div>
+          <input type="file" id="fileInput" accept="image/*" />
+        </div>
+
+        <div class="preview-container" id="previewContainer">
+          <img
+            id="previewImage"
+            class="preview-image"
+            alt="Image prévisualisée"
+          />
+          <button class="btn" id="analyzeBtn">🔍 Analyser l'image</button>
+        </div>
+
+        <div class="loading" id="loading">
+          <div class="spinner"></div>
+          <p>Analyse en cours...</p>
+        </div>
+
+        <div class="error" id="error"></div>
+
+        <div class="results-container" id="resultsContainer">
+          <div class="result-card" id="resultCard">
+            <div class="result-header">
+              <div class="result-status" id="resultStatus"></div>
+              <div class="result-confidence" id="resultConfidence"></div>
+            </div>
+            <div class="result-details">
+              <div class="result-row">
+                <span>🌱 Plante:</span>
+                <span id="resultPlant"></span>
+              </div>
+              <div class="result-row">
+                <span>🦠 Maladie:</span>
+                <span id="resultDisease"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="top-predictions">
+            <h3>📊 Top 5 des prédictions</h3>
+            <div id="topPredictions"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer">
+        <p>Développé avec TensorFlow/Keras | Deep Learning CNN</p>
+        <p>© 2024 Système de Détection de Maladies des Plantes</p>
+      </div>
+    </div>
+
+    <script>
+      const uploadArea = document.getElementById("uploadArea");
+      const fileInput = document.getElementById("fileInput");
+      const previewContainer = document.getElementById("previewContainer");
+      const previewImage = document.getElementById("previewImage");
+      const analyzeBtn = document.getElementById("analyzeBtn");
+      const loading = document.getElementById("loading");
+      const error = document.getElementById("error");
+      const resultsContainer = document.getElementById("resultsContainer");
+
+      let selectedFile = null;
+
+      // Gérer le clic sur la zone d'upload
+      uploadArea.addEventListener("click", () => {
+        fileInput.click();
+      });
+
+      // Gérer la sélection de fichier
+      fileInput.addEventListener("change", (e) => {
+        handleFile(e.target.files[0]);
+      });
+
+      // Gérer le drag & drop
+      uploadArea.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        uploadArea.classList.add("dragover");
+      });
+
+      uploadArea.addEventListener("dragleave", () => {
+        uploadArea.classList.remove("dragover");
+      });
+
+      uploadArea.addEventListener("drop", (e) => {
+        e.preventDefault();
+        uploadArea.classList.remove("dragover");
+        const file = e.dataTransfer.files[0];
+        handleFile(file);
+      });
+
+      // Gérer le fichier sélectionné
+      function handleFile(file) {
+        if (!file || !file.type.startsWith("image/")) {
+          showError("Veuillez sélectionner une image valide");
+          return;
+        }
+
+        selectedFile = file;
+
+        // Prévisualiser l'image
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          previewImage.src = e.target.result;
+          previewContainer.style.display = "block";
+          resultsContainer.style.display = "none";
+          error.style.display = "none";
+        };
+        reader.readAsDataURL(file);
+      }
+
+      // Analyser l'image
+      analyzeBtn.addEventListener("click", async () => {
+        if (!selectedFile) return;
+
+        // Afficher le loading
+        loading.style.display = "block";
+        analyzeBtn.disabled = true;
+        resultsContainer.style.display = "none";
+        error.style.display = "none";
+
+        try {
+          // Préparer les données
+          const formData = new FormData();
+          formData.append("file", selectedFile);
+
+          // Envoyer la requête
+          const response = await fetch("/predict", {
+            method: "POST",
+            body: formData,
+          });
+
+          const data = await response.json();
+
+          if (data.success) {
+            displayResults(data);
+          } else {
+            showError(data.error || "Erreur lors de l'analyse");
+          }
+        } catch (err) {
+          showError("Erreur de connexion au serveur");
+        } finally {
+          loading.style.display = "none";
+          analyzeBtn.disabled = false;
+        }
+      });
+
+      // Afficher les résultats
+      function displayResults(data) {
+        const resultCard = document.getElementById("resultCard");
+        const isHealthy = data.is_healthy;
+
+        // Changer la couleur de la carte selon le résultat
+        resultCard.className = isHealthy
+          ? "result-card healthy"
+          : "result-card diseased";
+
+        // Afficher le statut
+        document.getElementById("resultStatus").textContent = isHealthy
+          ? "✅ Plante Saine"
+          : "⚠️ Plante Malade";
+
+        // Afficher la confiance
+        document.getElementById("resultConfidence").textContent =
+          `${(data.confidence * 100).toFixed(1)}%`;
+
+        // Afficher les détails
+        document.getElementById("resultPlant").textContent = data.plant;
+        document.getElementById("resultDisease").textContent = data.disease;
+
+        // Afficher les top prédictions
+        const topPredictions = document.getElementById("topPredictions");
+        topPredictions.innerHTML = "";
+
+        data.top_predictions.forEach((pred) => {
+          const item = document.createElement("div");
+          item.className = "prediction-item";
+          item.innerHTML = `
+                    <div class="prediction-rank">${pred.rank}</div>
+                    <div class="prediction-info">
+                        <div class="prediction-disease">${pred.disease}</div>
+                        <div class="prediction-plant">${pred.plant}</div>
+                    </div>
+                    <div class="prediction-confidence">${pred.confidence_percent}</div>
+                `;
+          topPredictions.appendChild(item);
+        });
+
+        // Afficher le conteneur de résultats
+        resultsContainer.style.display = "block";
+      }
+
+      // Afficher une erreur
+      function showError(message) {
+        error.textContent = message;
+        error.style.display = "block";
+      }
+    </script>
+  </body>
+</html>

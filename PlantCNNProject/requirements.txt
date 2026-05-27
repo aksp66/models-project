@@ -1,0 +1,44 @@
+# Deep Learning et Computer Vision
+tensorflow
+keras
+tensorflow-hub
+tensorboard
+
+# Data Science
+numpy
+pandas
+scikit-learn
+
+# Visualisation
+matplotlib
+seaborn
+plotly
+
+# Traitement d'images
+pillow
+opencv-python
+imageio
+
+# Application Web
+flask
+flask-cors
+gunicorn
+
+# Utilitaires
+jupyter
+notebook
+ipywidgets
+tqdm
+python-dotenv
+
+# Kaggle API (optionnel)
+kaggle
+
+# Export et déploiement
+onnx
+onnxruntime
+tensorflowjs
+
+# Tests
+pytest
+pytest-cov
